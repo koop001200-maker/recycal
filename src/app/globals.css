@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Readex Pro Variable", system-ui, sans-serif;
+  --color-ink: #1f2a44;
+  --color-soft: #5a6378;
+  --color-line: #e3e5eb;
+  --color-page: #fbfbfc;
+  --color-tape: #ffc233;
+  --color-tape-dark: #e5a50f;
+  --color-cut: #e02b2b;
+  --color-fold: #1c6be0;
+  --color-warn: #fff1ec;
+  --color-warn-ink: #8f2d12;
+}
+html { background: var(--color-page); color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+body { font-family: var(--font-sans); line-height: 1.65; min-height: 100dvh; }
+button, [role="button"], a { touch-action: manipulation; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--color-fold); outline-offset: 2px; }
+input, textarea, select { font-size: 16px; }
+
+@utility btn { @apply inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl px-5 text-lg font-semibold transition-transform active:scale-[.98] disabled:opacity-50; }
+@utility btn-main { @apply btn bg-tape text-ink; }
+@utility btn-line { @apply btn border-2 border-line bg-white text-ink; }
+@utility chip { @apply inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-line bg-white px-4 text-[15px] font-medium aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white; }
+@utility field { @apply min-h-13 w-full rounded-2xl border-2 border-line bg-white px-4 text-base placeholder:text-soft; }
+@utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* شريط التقدم = متر قياس */
+.tape { background-color: #eceef2; border-radius: 6px; height: 22px; overflow: hidden; }
+.tape > i { display: block; height: 100%; background-color: var(--color-tape); border-inline-end: 5px solid var(--color-ink); transition: width .35s cubic-bezier(.2, .8, .2, 1);
+  background-image: repeating-linear-gradient(to left, var(--color-ink) 0 1.5px, transparent 1.5px 40px), repeating-linear-gradient(to left, rgb(31 42 68 / .55) 0 1px, transparent 1px 8px);
+  background-size: 100% 11px, 100% 6px; background-repeat: no-repeat; }
+@keyframes pull { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+.tape-wait > i { width: 100%; transform-origin: right; animation: pull 2.2s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } .tape-wait > i { animation: none; width: 50%; } }

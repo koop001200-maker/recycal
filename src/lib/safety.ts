@@ -9,15 +9,24 @@ export type HazardKind = "battery" | "spray" | "chemical";
 export type Condition = "clean" | "dirty" | "oily" | "damaged" | "hazardous" | "unknown";
 
 const HAZARD_WORDS: Record<HazardKind, string[]> = {
-  battery: ["بطاري", "بطاريه", "بطاريات", "باور بانك", "شاحن متنقل", "battery", "batteries", "power bank", "lithium", "ليثيوم"],
-  spray: ["بخاخ", "بخاخه", "بخاخات", "سبراي", "رشاش مبيد", "ايروسول", "معطر جو", "مثبت شعر", "علبه رش", "عبوه رش", "عبوات رش", "اسطوانه غاز", "علبه غاز", "غاز", "ولاعه", "ولاعات", "spray", "aerosol", "lighter", "gas canister"],
-  chemical: ["منظف", "منظفات", "كلوركس", "كلور", "مبيض", "فلاش", "ديتول", "معقم", "مطهر", "اسيد", "حمض", "صودا كاويه", "مبيد", "مبيدات", "سم", "تنر", "بنزين", "ديزل", "كاز", "كيروسين", "زيت سياره", "زيت محرك", "بويه", "دهان", "اصباغ", "طلاء", "مزيل", "مذيب", "كيماوي", "كيماويه", "كيميائي", "كيميايي", "كيميائيه", "كيمياييه", "مواد كيميائيه", "سائل جلي", "سائل غسيل", "سايل جلي", "سايل غسيل", "صابون غسيل", "صابون مواعين", "صابون سائل", "مسحوق غسيل", "منعم ملابس", "دواء", "ادويه", "حقنه", "ابره طبيه", "bleach", "detergent", "cleaner", "cleaning", "chemical", "chemicals", "pesticide", "insecticide", "solvent", "thinner", "paint", "acid", "antifreeze", "motor oil", "medicine", "syringe", "disinfectant", "fuel", "gasoline"],
+  battery: ["بطاري", "بطاريه", "بطاريات", "باور بانك", "شاحن متنقل", "battery", "batteries", "power bank", "lithium", "ليثيوم", "فيب", "شيشه الكترونيه", "سيجاره الكترونيه", "vape"],
+  spray: ["بخاخ", "بخاخه", "بخاخات", "سبراي", "رشاش مبيد", "بف باف", "بفباف", "طفايه حريق", "ايروسول", "معطر جو", "مثبت شعر", "علبه رش", "عبوه رش", "عبوات رش", "اسطوانه غاز", "علبه غاز", "غاز", "ولاعه", "ولاعات", "spray", "aerosol", "lighter", "gas canister"],
+  chemical: ["منظف", "منظفات", "كلوركس", "كلوروكس", "كلوراكس", "كلوريكس", "كلور", "بليتش", "تايد", "برسيل", "هاربيك", "داك", "اسيتون", "مناكير", "زيبق", "نيون", "فلورسنت", "فلوريسنت", "بنادول", "انسولين", "شراب كحه", "مبيض", "فلاش", "ديتول", "معقم", "مطهر", "اسيد", "حمض", "صودا كاويه", "مبيد", "مبيدات", "سم", "تنر", "بنزين", "ديزل", "كاز", "كيروسين", "زيت سياره", "زيت محرك", "بويه", "دهان", "اصباغ", "طلاء", "مزيل", "مذيب", "كيماوي", "كيماويه", "كيميائي", "كيميايي", "كيميائيه", "كيمياييه", "مواد كيميائيه", "سائل جلي", "سائل غسيل", "سايل جلي", "سايل غسيل", "صابون غسيل", "صابون مواعين", "صابون سائل", "مسحوق غسيل", "منعم ملابس", "دواء", "ادويه", "حقنه", "ابره طبيه", "bleach", "clorox", "dettol", "harpic", "persil", "tide", "acetone", "nail polish", "mercury", "fluorescent", "insulin", "detergent", "cleaner", "cleaning", "chemical", "chemicals", "pesticide", "insecticide", "solvent", "thinner", "paint", "acid", "antifreeze", "motor oil", "medicine", "syringe", "disinfectant", "fuel", "gasoline"],
 };
 const HAZARDS = (Object.entries(HAZARD_WORDS) as [HazardKind, string[]][]).flatMap(([k, ws]) => ws.map((w) => [k, tokens(w)] as const));
 
+/* أجهزة فيها بطارية داخلية. تُعد خطرًا فقط إذا كان الجهاز هو الغرض نفسه، وليس "حامل جوال" أو "كرتون جوال" */
+const DEVICES = new Set(tokens("جوال جوالات موبايل هاتف تلفون ايفون ايباد لابتوب تابلت phone smartphone iphone ipad laptop tablet"));
+const FILLER = new Set(tokens("قديم قديمه خربان خربانه مكسور مكسوره تالف عطلان جهاز سامسونج samsung old broken dead my"));
+const isDevice = (list: string[]) => list.some((t) => DEVICES.has(t)) && list.every((t) => DEVICES.has(t) || FILLER.has(t) || /^\d+$/.test(t));
+
+/** "30 سم" قياس، و"سم فيران" مادة سامة */
+const words = (s: string) => tokens(s).filter((t, i, all) => !(t === "سم" && /^\d+$/.test(all[i - 1] ?? "")));
+
 export function detectHazard(...texts: (string | null | undefined)[]): HazardKind | null {
-  const q = texts.flatMap((t) => (t ? tokens(t) : [])).map((t) => t.replace(/^[وبل](?=\p{L}{4,})/u, ""));
-  const raw = texts.flatMap((t) => (t ? tokens(t) : []));
+  if (texts.some((t) => t && isDevice(tokens(t)))) return "battery";
+  const q = texts.flatMap((t) => (t ? words(t) : [])).map((t) => t.replace(/^[وبل](?=\p{L}{4,})/u, ""));
+  const raw = texts.flatMap((t) => (t ? words(t) : []));
   for (const list of [raw, q])
     for (const [kind, w] of HAZARDS)
       for (let i = 0; i + w.length <= list.length; i++) if (w.every((t, j) => list[i + j] === t)) return kind;
@@ -26,8 +35,8 @@ export function detectHazard(...texts: (string | null | undefined)[]): HazardKin
 
 export const DISPOSAL: Record<HazardKind, { title: string; why: string; steps: string[] }> = {
   battery: {
-    title: "البطاريات ما تتحول لشي ثاني", why: "ممكن تسرّب مواد حارقة أو تولّع إذا انضغطت أو انثقبت.",
-    steps: ["غطِّ أطراف البطارية بشريط لاصق.", "حطها في علبة ناشفة بعيد عن الأطفال والحرارة.", "سلّمها لنقطة تجميع بطاريات أو محل إلكترونيات يستقبلها، واسأل بلدية منطقتك عن أقرب مكان.", "لا ترمها مع زبالة البيت ولا تفتحها ولا تحرقها."],
+    title: "البطاريات والأجهزة اللي فيها بطارية ما تتحول لشي ثاني", why: "ممكن تسرّب مواد حارقة أو تولّع إذا انضغطت أو انثقبت.",
+    steps: ["غطِّ أطراف البطارية بشريط لاصق. إذا هي داخل جهاز، خلّها فيه ولا تفكّه.", "حطها في علبة ناشفة بعيد عن الأطفال والحرارة.", "سلّمها لنقطة تجميع بطاريات أو محل إلكترونيات يستقبلها، واسأل بلدية منطقتك عن أقرب مكان.", "لا ترمها مع زبالة البيت ولا تفتحها ولا تحرقها."],
   },
   spray: {
     title: "عبوات الرش والغاز ما تتحول لشي ثاني", why: "يبقى فيها ضغط حتى لو حسيتها فاضية، وممكن تنفجر مع الحرارة أو الثقب.",

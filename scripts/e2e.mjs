@@ -55,6 +55,8 @@ async function library() {
   ok(await p.evaluate(() => document.fonts.check('16px "Readex Pro Variable"', "ا")), "الخط العربي محمّل");
 
   const t0 = Date.now(); let taps = 0; const tap = async (l) => { taps++; await l.click(); };
+  { const q = await phone(); await q.goto(`${BASE}/ideas`); ok(await q.evaluate(() => [...document.querySelectorAll("[data-idea] span")].every((e) => e.scrollHeight <= e.clientHeight + 1 || getComputedStyle(e).webkitLineClamp === "none")), "نص البطاقات ما ينقص");
+    await q.goto(BASE); await q.getByRole("link", { name: "الخصوصية" }).click(); await q.waitForURL("**/privacy"); ok(!(await wide(q)), "صفحة الخصوصية"); await shot(q, "13-privacy"); }
   await tap(p.locator('[data-item="water-5l"]')); await p.waitForURL("**/item/water-5l"); await shot(p, "02-item");
   const fold = await p.locator("[data-idea]").first().boundingBox(); ok(fold.y < 700, `أول بطاقة تظهر بدون تمرير (y=${Math.round(fold.y)})`);
   await tap(p.locator('[data-idea="5l-planter"]')); await p.waitForURL("**/idea/5l-planter"); await shot(p, "03-idea");
@@ -119,6 +121,8 @@ async function library() {
   p = await phone(); await p.goto(`${BASE}/item/bread-bag`); await p.evaluate(() => navigator.serviceWorker.ready); await p.reload();
   await p.waitForFunction(async () => (await (await caches.open("pages-v1")).keys()).filter((k) => /steps$/.test(k.url)).length >= 4);
   await p.goto(`${BASE}/idea/bag-rope/steps`); await p.getByText("1 من 5").waitFor();
+  { const n = await phone(); await n.goto(BASE); await n.evaluate(() => navigator.serviceWorker.ready); await n.goto(`${BASE}/item/water-5l`); await n.waitForFunction(async () => !!(await caches.match("/idea/5l-toolbox/steps")), null, { timeout: 15000, polling: 200 }); await n.waitForTimeout(500);
+    await n.context().setOffline(true); await n.goto(`${BASE}/idea/5l-toolbox/steps`); await btn(n, "التالي").click(); ok(await n.getByText(/^2 من/).isVisible(), "بدون شبكة: متصفح جديد ما فتح أي خطوات قبل"); }
   await p.context().setOffline(true); await p.goto(`${BASE}/idea/bag-scraps/steps`); await p.getByText("1 من 4").waitFor(); await btn(p, "التالي").click(); ok(await p.getByText("2 من 4").isVisible(), "بدون شبكة: خطوات فكرة ما انفتحت قبل من نفس الغرض");
   await p.goto(`${BASE}/idea/can-planter`); ok(await p.getByText("ما فيه شبكة").first().isVisible(), "بدون شبكة: صفحة بديلة");
 }
@@ -187,6 +191,15 @@ async function services() {
   const ta = p.locator("li textarea"); await ta.nth(0).fill("سخّن طرف العلبة بالولاعة."); await ta.nth(1).fill("ثبّتها على الجدار."); await btn(p, "احفظها كمسودة").click(); await p.getByText("تسخين أو نار").waitFor(); ok(true, "الإدارة: فكرة فيها تسخين مرفوضة من الخادم");
   await ta.nth(0).fill("قص العلبة على ارتفاع 12 سم."); await p.locator("li select").nth(0).selectOption("cut"); await p.locator("li input[placeholder]").nth(0).fill("12 سم"); await shot(p, "10-admin-new"); await btn(p, "احفظها كمسودة").click(); await p.waitForURL(/\/admin$/);
   const ns = sql("select slug from ideas where origin='admin'"); await p2.goto(`${BASE}/idea/${ns}`); ok(await p2.getByText("مصدر الإلهام").isVisible() && await p2.getByText("مسودة", { exact: true }).isVisible(), "فكرة جديدة: مسودة ومعها المصدر"); await shot(p2, "11-admin-idea");
+
+  await p.goto(`${BASE}/admin/idea/5l-planter`); ok((await p.locator("[data-preview-step]").count()) === 6 && !(await wide(p)), "المدير يعاين فكرة مرفوضة بكل خطواتها"); await shot(p, "12-admin-preview");
+  await p2.goto(`${BASE}/admin/idea/5l-planter`); ok(await p2.getByText("سجّل دخولك أول").isVisible() && !(await p2.locator("[data-preview-step]").count()), "المعاينة مقفلة على غير المدير");
+
+  /* حذف الحساب */
+  ok((await p2.request.delete(`${BASE}/api/account`)).status() === 401, "حذف الحساب بدون دخول مرفوض");
+  await p.goto(`${BASE}/idea/5l-scoop/steps#6`); await p.setInputFiles("main input[type=file]", { name: "r.jpg", mimeType: "image/jpeg", buffer: await photo(3) }); await p.getByAltText("صورة نتيجتك").waitFor();
+  await p.goto(`${BASE}/saved`); await btn(p, "حذف الحساب").click(); await shot(p, "13-delete"); await btn(p, "احذف حسابي").click(); await p.waitForURL(`${BASE}/`);
+  ok(sql(`select (select count(*) from auth.users where email = '${email}') || ',' || (select count(*) from storage.objects) || ',' || (select count(*) from completions) || ',' || (select count(*) from saved_ideas)`) === "0,0,0,0", "حذف الحساب يحذف البريد والصور والمحفوظات");
 
   /* تعطل القاعدة: المكتبة تكمّل */
   execFileSync("docker", ["pause", "supabase_kong_recycal"]);

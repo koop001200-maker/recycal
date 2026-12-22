@@ -7,7 +7,17 @@ export function normalize(s: string): string {
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 const bare = (t: string) => (t.length > 4 ? t.replace(/^(وال|بال|فال|كال|لل|ال)/, "") : t);
-export const tokens = (s: string) => normalize(s).split(" ").filter(Boolean).map(bare);
+/* كلمات تختلف كتابتها أو لهجتها والمعنى واحد */
+const SAME: Record<string, string> = { "مويه": "ماء", "مويا": "ماء", "موي": "ماء", "مياه": "ماء", "ماي": "ماء", "قنينه": "قاروره", "غرشه": "قاروره", "قواره": "قاروره", "كرتونه": "كرتون" };
+export const tokens = (s: string) => normalize(s).split(" ").filter(Boolean).map(bare).map((t) => SAME[t] ?? t);
+
+/** السعة المكتوبة بالمل، ومعها النص بدونها. "1.5 لتر" ← 1500 */
+export function volume(s: string): { ml: number | null; rest: string } {
+  const t = s.toLowerCase().replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/٫/g, ".");
+  const m = t.match(/(\d+(?:[.,]\d+)?)\s*(ملي لتر|ملي|مل|ml|لتر|ليتر|liters?|litres?|l)(?![\p{L}])/u);
+  if (!m) return { ml: null, rest: s };
+  return { ml: Number(m[1].replace(",", ".")) * (/^(م|ml)/.test(m[2]) ? 1 : 1000), rest: t.replace(m[0], " ") };
+}
 
 export function near(a: string, b: string): boolean {
   if (a === b) return true;

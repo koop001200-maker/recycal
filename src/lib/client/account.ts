@@ -69,10 +69,16 @@ export async function myResult(slug: string): Promise<string | null> {
   const { data } = await db()!.from("completions").select("photo_path, ideas!inner(slug)").eq("ideas.slug", slug).maybeSingle();
   return data?.photo_path ? photoUrl(data.photo_path) : null;
 }
+/** يحذف الحساب والصور والمحفوظات من الخادم، ثم يطلع من الجلسة */
+export async function deleteAccount() {
+  if (!(await fetch("/api/account", { method: "DELETE" })).ok) throw new Error("delete");
+  await db()?.auth.signOut({ scope: "local" });
+}
 export async function deleteResult(slug: string) {
   const uid = await userId();
   if (!uid) throw new NeedLogin();
   const { error } = await db()!.storage.from("results").remove([`${uid}/${slug}.jpg`]);
   if (error) throw error;
-  await db()!.from("completions").update({ photo_path: null }).eq("idea_id", await ideaId(slug));
+  const row = await db()!.from("completions").update({ photo_path: null }).eq("idea_id", await ideaId(slug));
+  if (row.error) throw row.error;
 }

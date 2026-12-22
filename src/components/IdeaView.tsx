@@ -2,7 +2,7 @@ import Link from "next/link";
 import { warningsFor } from "@/lib/safety";
 import { DIFFICULTY, toolName, type Idea } from "@/lib/types";
 import { ReportForm, SaveButton, ShareButton, SimilarLinks } from "./actions";
-import { StatusBadge, minutesText } from "./IdeaCard";
+import { StatusBadge, minutesText, stepsText } from "./IdeaCard";
 import { Scene } from "./Scene";
 import { Ico, TopBar } from "./ui";
 
@@ -16,7 +16,7 @@ export function IdeaView({ i, tint, back, base }: { i: Idea; tint: string; back:
           <div className="relative overflow-hidden rounded-3xl" style={{ background: tint }}><Scene scene={i.result} title={`النتيجة: ${i.title}`} className="mx-auto block max-h-[38dvh] w-full" /><StatusBadge i={i} className="absolute start-3 top-3" /></div>
           <h1 className="mt-4 text-3xl leading-tight font-bold">{i.title}</h1>
           <p className="mt-1.5 text-lg text-soft">{i.benefit}</p>
-          <p className="mt-2 flex items-center gap-2 font-medium"><Ico n="clock" className="size-5" />{minutesText(i.minutes)}<span aria-hidden>·</span>{DIFFICULTY[i.difficulty]}<span aria-hidden>·</span>{i.steps.length} خطوات</p>
+          <p className="mt-2 flex items-center gap-2 font-medium"><Ico n="clock" className="size-5" />{minutesText(i.minutes)}<span aria-hidden>·</span>{DIFFICULTY[i.difficulty]}<span aria-hidden>·</span>{stepsText(i.steps.length)}</p>
           {ai && <p className="mt-3 rounded-2xl border-2 border-ink p-3 text-[15px]">هذي فكرة مقترحة من الذكاء الاصطناعي وما جرّبها أحد. الرسم تقريبي، والمرجع هو نص الخطوة.</p>}
           {!ai && i.status === "draft" && <p className="mt-3 text-[15px] text-soft">مسودة: القياسات محسوبة وما انجرّبت باليد للحين.</p>}
         </div>

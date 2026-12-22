@@ -10,13 +10,13 @@ const base = IDEAS[0];
 const make = (o: Partial<Idea> & { say?: string }): Idea => ({ ...base, ...o, steps: o.say ? [{ text: o.say, scene: [] }] : (o.steps ?? base.steps) });
 
 describe("الأغراض الخطرة", () => {
-  it.each(["بطارية", "بطاريات قديمة", "البطاريه", "علبة كلوركس", "عبوة منظفات", "منظف زجاج", "بخاخ", "بخاخ شعر", "علبة مبيد حشرات", "علبة دهان", "والمنظفات", "باور بانك", "علبة سائل جلي", "معطر جو", "bleach bottle", "spray can", "AA batteries", "علبة بنزين", "عبوة كيميائية", "مَنظّف أرضيات"])("%s", (t) => {
+  it.each(["بطارية", "بطاريات قديمة", "البطاريه", "علبة كلوركس", "عبوة منظفات", "منظف زجاج", "بخاخ", "بخاخ شعر", "علبة مبيد حشرات", "علبة دهان", "والمنظفات", "باور بانك", "علبة سائل جلي", "معطر جو", "bleach bottle", "spray can", "AA batteries", "علبة بنزين", "عبوة كيميائية", "مَنظّف أرضيات", "قارورة كلوروكس فاضية", "علبة تايد", "بف باف", "إبرة أنسولين", "شريط بنادول", "أسيتون", "لمبة نيون", "ترمومتر زئبق", "Clorox", "جوال قديم", "لابتوب خربان", "سم فيران", "والسم"])("%s", (t) => {
     expect(detectHazard(t)).not.toBeNull();
     expect(matchItem(t, ITEMS).kind).toBe("hazard");
     expect(guard(IDEAS, { itemText: t })).toEqual([]);
   });
   it("حالة hazardous من النموذج توقف كل الأفكار", () => expect(guard(IDEAS, { condition: "hazardous" })).toEqual([]));
-  it.each(["كرتون بيتزا", "علبة ماء", "سماعة", "سماد", "علبة سمن", "برطمان", "غازي", "بلاستيك"])("%s مو خطر", (t) => expect(detectHazard(t)).toBeNull());
+  it.each(["كرتون بيتزا", "علبة ماء", "سماعة", "سماد", "علبة سمن", "برطمان", "غازي", "بلاستيك", "كرتون 30 سم", "كيس ٤٠ سم", "حامل جوال", "كرتون جوال", "علبة آيفون"])("%s مو خطر", (t) => expect(detectHazard(t)).toBeNull());
 });
 
 describe("قواعد المواد", () => {
@@ -45,12 +45,14 @@ describe("قواعد المواد", () => {
 });
 
 describe("المطابقة", () => {
-  it.each([["كرتون بيتزا فاضي", "pizza-box"], ["عندي كرتونه بيتزا", "pizza-box"], ["علبة ماء كبيرة", "water-5l"], ["قالون ماء", "water-5l"], ["علبة ماء ٥ لتر", "water-5l"], ["علبة ماء صغيرة 300 مل", "water-300ml"], ["كيس خبز", "bread-bag"], ["برطمان زجاج", "can-jar"], ["علبة تونه", "can-jar"], ["بتزا", "pizza-box"]])("%s", (q, slug) => expect(matchItem(q, ITEMS)).toEqual({ kind: "item", slug }));
+  it.each([["كرتون بيتزا فاضي", "pizza-box"], ["عندي كرتونه بيتزا", "pizza-box"], ["علبة ماء كبيرة", "water-5l"], ["قالون ماء", "water-5l"], ["علبة ماء ٥ لتر", "water-5l"], ["علبة ماء صغيرة 300 مل", "water-300ml"], ["كيس خبز", "bread-bag"], ["برطمان زجاج", "can-jar"], ["علبة تونه", "can-jar"], ["بتزا", "pizza-box"], ["5 لتر", "water-5l"], ["300 مل", "water-300ml"], ["قارورة مويه ٣٣٠ مل", "water-300ml"], ["علبة ماء 5l", "water-5l"]])("%s", (q, slug) => expect(matchItem(q, ITEMS)).toEqual({ kind: "item", slug }));
   it("الغامض يعطي احتمالات ولا يخمّن", () => {
     const m = matchItem("علبة ماء", ITEMS);
     expect(m.kind).toBe("maybe");
     if (m.kind === "maybe") { expect(m.slugs).toContain("water-5l"); expect(m.slugs).toContain("water-300ml"); expect(m.slugs.length).toBeLessThanOrEqual(3); }
   });
+  it.each(["قارورة ماء 1.5 لتر", "علبة ماء 600 مل", "قارورة مويه", "علبة ماء كبيرة ١٫٥ لتر"])("%s: يعرض الحجمين وما يفرض قياسات غلط", (q) => expect(matchItem(q, ITEMS)).toEqual({ kind: "maybe", slugs: expect.arrayContaining(["water-5l", "water-300ml"]) }));
+  it("السعة لحالها ما تحوّل غرض ثاني لعلبة ماء", () => expect(matchItem("علبة بيبسي 330 مل", ITEMS).kind).toBe("none"));
   it("غير الموجود", () => expect(matchItem("تيشيرت قديم", ITEMS)).toEqual({ kind: "none" }));
 });
 

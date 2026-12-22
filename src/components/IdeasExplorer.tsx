@@ -50,7 +50,7 @@ export function IdeasExplorer({ ideas, tints, base = "/idea", askOil, moreHref }
         {can.length > 0 && grid(can)}
         {!can.length && (
           <Notice tone="plain" title={near.length ? "ما فيه فكرة تكفيها أدواتك الحالية" : "ما فيه فكرة بهذي الفلاتر"}>
-            <p className="mt-1 text-soft">{near.length ? "الأفكار تحت ينقصها أداة أو أداتين." : "خفّف الفلاتر، أو جرّب غرض ثاني."}</p>
+            <p className="mt-1 text-soft">{near.length ? "الأفكار اللي تحت تحتاج أدوات زيادة." : "خفّف الفلاتر، أو جرّب غرض ثاني."}</p>
             <button className="btn-line mt-3 w-full" onClick={() => { setFilters([]); pick(null); }}>امسح الاختيارات</button>
           </Notice>
         )}

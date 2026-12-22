@@ -1,6 +1,6 @@
 import type { Item } from "./types";
 import { detectHazard, type HazardKind } from "./safety";
-import { near, tokens } from "./text";
+import { near, tokens, volume } from "./text";
 
 export type Match =
   | { kind: "hazard"; hazard: HazardKind }
@@ -10,9 +10,23 @@ export type Match =
 
 const inside = (a: string[], b: string[]) => a.every((x) => b.some((y) => near(x, y)));
 
+/* قياسات أفكار الماء مبنية على هذي السعات. اللي بينها ما نخمّن فيه، نعرض الاثنين */
+const BIG = "water-5l", SMALL = "water-300ml";
+
 export function matchItem(query: string, items: Item[]): Match {
   const hazard = detectHazard(query);
   if (hazard) return { kind: "hazard", hazard };
+  const { ml, rest } = volume(query);
+  if (ml === null) return byName(query, items);
+  const both = [BIG, SMALL].filter((s) => items.some((i) => i.slug === s));
+  const m: Match = tokens(rest).length ? byName(rest, items) : { kind: "maybe", slugs: both };
+  const water = m.kind === "item" ? both.includes(m.slug) : m.kind === "maybe" && m.slugs.some((s) => both.includes(s));
+  if (!water) return m;
+  const fit = ml >= 4000 ? BIG : ml <= 400 ? SMALL : null;
+  return fit && both.includes(fit) ? { kind: "item", slug: fit } : { kind: "maybe", slugs: both };
+}
+
+function byName(query: string, items: Item[]): Match {
   const q = tokens(query);
   if (!q.length) return { kind: "none" };
   let best = 0;

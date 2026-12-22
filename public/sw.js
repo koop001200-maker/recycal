@@ -1,5 +1,5 @@
 /* الصفحات: الشبكة أولًا ثم النسخة المحفوظة. ملفات البناء والخط: المحفوظ أولًا. لا نخزن API ولا الإدارة ولا الحساب. */
-const V = "v1", PAGES = "pages-" + V, FILES = "files-" + V;
+const V = "v2", PAGES = "pages-" + V, FILES = "files-" + V;
 const PRE = ["/", "/ideas", "/offline"];
 const SKIP = /^\/(api|admin|auth|login|saved)(\/|$)/;
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(PAGES).then((c) => c.addAll(PRE)).then(() => self.skipWaiting())); });
@@ -23,6 +23,12 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("message", (e) => {
   if (e.data?.type !== "keep") return;
   e.waitUntil(caches.open(PAGES).then(async (c) => {
-    for (const p of e.data.paths.slice(0, 12)) if (!SKIP.test(p) && !(await c.match(p))) { try { const r = await fetch(p); if (r.ok) await c.put(p, r); } catch {} }
+    for (const p of e.data.paths.slice(0, 12)) if (!SKIP.test(p) && !(await c.match(p))) { try {
+      const r = await fetch(p); if (!r.ok) continue;
+      const html = await r.clone().text(), files = await caches.open(FILES);
+      /* الصفحة بدون ملفاتها ما تشتغل، فنحفظها معها */
+      await Promise.all([...new Set(html.match(/\/_next\/static\/[^"'\\\s)]+/g) ?? [])].map(async (f) => { if (!(await files.match(f))) await files.add(f); }));
+      await c.put(p, r);
+    } catch {} }
   }));
 });

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { db, savedSlugs, userId } from "@/lib/client/account";
+import { db, deleteAccount, savedSlugs, userId } from "@/lib/client/account";
 import { aiIdea } from "@/lib/client/store";
 import { guard } from "@/lib/safety";
 import type { Idea } from "@/lib/types";
@@ -22,6 +22,21 @@ export function SavedView({ ideas, tints }: { ideas: Idea[]; tints: Record<strin
       {list.length ? <div className="grid grid-cols-2 gap-3">{list.map((i) => <IdeaCard key={i.slug} i={i} tint={tints[i.item] ?? "#ECEAF4"} href={`${i.origin === "ai" ? "/suggested" : "/idea"}/${i.slug}`} />)}</div>
         : (user || !db()) && <Notice tone="plain" title="ما حفظت شي للحين"><Link href="/ideas" className="btn-main mt-3 w-full">شوف الأفكار</Link></Notice>}
       {user && <button className="btn w-full text-soft" onClick={async () => { await db()!.auth.signOut(); location.href = "/"; }}>تسجيل الخروج</button>}
+      {user && <DeleteAccount />}
     </div>
+  );
+}
+function DeleteAccount() {
+  const [st, setSt] = useState<"idle" | "ask" | "busy" | "err">("idle");
+  if (st === "idle") return <button className="mx-auto block min-h-11 text-[15px] text-soft underline" onClick={() => setSt("ask")}>حذف الحساب</button>;
+  return (
+    <Notice title="تحذف حسابك نهائيًا؟">
+      <p className="mt-1">ينحذف بريدك وأفكارك المحفوظة وصورك، وما ترجع.</p>
+      {st === "err" && <p className="mt-1 font-semibold">ما انحذف الحساب. جرّب مرة ثانية.</p>}
+      <div className="mt-3 flex gap-3">
+        <button className="btn flex-1 bg-warn-ink text-white" disabled={st === "busy"} onClick={async () => { setSt("busy"); try { await deleteAccount(); location.href = "/"; } catch { setSt("err"); } }}>{st === "busy" ? "نحذفه…" : "احذف حسابي"}</button>
+        <button className="btn-line flex-1" disabled={st === "busy"} onClick={() => setSt("idle")}>لا، خلّه</button>
+      </div>
+    </Notice>
   );
 }

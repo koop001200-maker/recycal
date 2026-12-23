@@ -1,0 +1,2 @@
+"use client";
+export default function ErrorPage({ reset }: { error: Error; reset: () => void }) { return <main className="space-y-4 px-4 py-16"><h1 className="text-2xl font-bold">صار خطأ عندنا</h1><p className="text-lg text-soft">جرّب مرة ثانية. إذا تكرر ارجع للبداية.</p><button className="btn-main w-full" onClick={reset}>جرّب مرة ثانية</button><a href="/" className="btn-line w-full">رجوع للبداية</a></main>; }

@@ -16,6 +16,12 @@ npm run dev
 
 يفتح على `http://localhost:3000`. بدون أي إعداد يشتغل من المكتبة المدمجة، والحفظ يكون على الجهاز. الصورة والحسابات تحتاج الإعداد التالي.
 
+لملف واحد يفتح بدون خادم (المكتبة فقط) في `.artifacts/preview/index.html`:
+
+```bash
+npm run preview:build
+```
+
 ## الإعداد
 
 انسخ `.env.example` إلى `.env.local`. كل المتغيرات مشروحة فيه، وكل المفاتيح للخادم فقط ما عدا اللي يبدأ بـ `NEXT_PUBLIC_`.
@@ -44,6 +50,12 @@ npm run dev
    ```sql
    insert into admins select id from auth.users where email = 'بريدك';
    ```
+
+### النشر
+
+أسهل طريق Vercel: استورد المستودع من [vercel.com/new](https://vercel.com/new) واضغط Deploy. ما يحتاج أي متغير عشان تشتغل المكتبة، وتضيف متغيرات Supabase وAnthropic بعدين من إعدادات المشروع ثم تعيد النشر. الاستضافة تنشر الفرع الرئيسي، فلازم الشغل يكون مدموج فيه.
+
+بعد النشر حط رابط الموقع في Supabase: Authentication ← URL Configuration ← Site URL.
 
 ### الذكاء الاصطناعي
 

@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "preview:build": "node scripts/preview/build.mjs",
     "seed:build": "tsx scripts/build-seed.ts",
     "test:db": "bash scripts/test-db.sh",
     "test:e2e": "node scripts/e2e.mjs"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { MoreFromBank } from "@/components/MoreFromBank";
 import { IdeasExplorer } from "@/components/IdeasExplorer";
 import { KeepOffline } from "@/components/RegisterSW";
 import { Scene } from "@/components/Scene";
@@ -24,6 +25,7 @@ export default async function Page({ params }: Props) {
           <div><h1 className="text-xl leading-snug font-bold">{item.name}</h1><p className="text-sm">{item.size}</p></div>
         </div>
         <IdeasExplorer ideas={ideas} tints={{ [item.slug]: item.tint }} askOil={item.material.includes("cardboard")} moreHref={`/suggest?${new URLSearchParams({ item: item.name, material: item.material[0], size: item.size, more: "1" })}`} />
+        <MoreFromBank slug={item.slug} />
         <KeepOffline paths={ideas.flatMap((i) => [`/idea/${i.slug}`, `/idea/${i.slug}/steps`])} />
       </main>
     </>

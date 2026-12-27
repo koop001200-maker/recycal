@@ -2,6 +2,9 @@
 import { useState } from "react";
 import { BANK, BANK_COUNT, BANK_GROUPS, type BankGroup } from "@/data/bank";
 import { normalize } from "@/lib/text";
+import { BANK_STEPS } from "@/data/bank-steps";
+import { BankArt } from "./BankArt";
+import { BankIdeas } from "./BankIdeas";
 import { Ico, Notice } from "./ui";
 
 export function BankView() {
@@ -23,12 +26,8 @@ export function BankView() {
       {!shown.length && <Notice tone="plain" title="ما لقينا شي بهذا الاسم" />}
       {shown.map((b) => (
         <details key={b.name} data-bank open={!!n} className="rounded-2xl border-2 border-line bg-white">
-          <summary className="flex min-h-13 cursor-pointer items-center justify-between gap-3 px-4 font-semibold"><span>{b.name}</span><span className="text-sm font-normal text-soft">{b.ideas.length} أفكار</span></summary>
-          <div className="space-y-3 border-t-2 border-line p-4">
-            {b.warn && <p className="flex gap-2 rounded-xl bg-warn p-3 text-[15px] text-warn-ink"><Ico n="warn" className="size-5" />{b.warn}</p>}
-            <ul className="space-y-3">{b.ideas.map(([t, how]) => <li key={t}><b className="block font-semibold">{t}</b><span className="text-[15px] text-soft">{how}</span></li>)}</ul>
-            {b.links && <p className="flex flex-wrap gap-2 pt-1">{b.links.map(([l, url]) => <a key={url} className="chip" href={url} target="_blank" rel="noopener noreferrer nofollow">للاستزادة: {l}<Ico n="out" className="size-4" /></a>)}</p>}
-          </div>
+          <summary className="flex min-h-16 cursor-pointer items-center gap-3 px-3 py-2 font-semibold"><span className="w-16 shrink-0 rounded-xl bg-[#F4F1EA]"><BankArt shape={BANK_STEPS[b.name].shape} title={b.name} /></span><span>{b.name}</span><span className="ms-auto text-sm font-normal text-soft">{b.ideas.length} أفكار</span></summary>
+          <div className="border-t-2 border-line p-4"><BankIdeas b={b} /></div>
         </details>
       ))}
     </div>

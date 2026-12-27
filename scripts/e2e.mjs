@@ -56,7 +56,19 @@ async function library() {
 
   const t0 = Date.now(); let taps = 0; const tap = async (l) => { taps++; await l.click(); };
   { const q = await phone(); await q.goto(BASE); await q.getByRole("link", { name: /^بنك الأفكار/ }).click(); await q.waitForURL("**/bank");
-    const n = await q.locator("[data-bank]").count(); await q.fill("#bank-q", "مكيف"); ok(n > 25 && (await q.locator("[data-bank]").count()) === 1 && !(await wide(q)), `بنك الأفكار: ${n} قطعة والبحث يشتغل`); await shot(q, "14-bank"); }
+    const n = await q.locator("[data-bank]").count(); await q.fill("#bank-q", "مكيف"); ok(n > 25 && (await q.locator("[data-bank]").count()) === 1 && !(await wide(q)), `بنك الأفكار: ${n} قطعة والبحث يشتغل`); await shot(q, "14-bank");
+    await q.fill("#bank-q", ""); let ideas = 0, steps = 0; const bad = [];
+    for (const d of await q.locator("[data-bank]").all()) {
+      await d.locator("summary").click(); const k = await d.getByRole("button", { name: /^الخطوات بالرسم/ }).count(), name = await d.locator("summary").innerText();
+      for (let j = 0; j < k; j++) {
+        const card = q.locator("[data-bank]").filter({ hasText: name.split("\n")[0] }).first();
+        if (!(await card.evaluate((e) => e.open))) await card.locator("summary").click();
+        await card.getByRole("button", { name: /^الخطوات بالرسم/ }).nth(j).click(); ideas++;
+        for (;;) { steps++; if (!(await q.locator("[data-player] [data-art] path, [data-player] [data-art] circle, [data-player] [data-art] rect").count()) || (await wide(q))) bad.push(`${name}#${j}`); if (ideas === 1 && steps === 1) await shot(q, "15-bank-step"); const n = btn(q, "التالي"); if (!(await n.count())) break; await n.click(); }
+        await btn(q, "خلصت").click(); await q.locator("[data-bank]").first().waitFor();
+      }
+    }
+    ok(ideas === 95 && steps >= 300 && !bad.length, `البنك: ${ideas} فكرة و${steps} خطوة مرسومة ${bad.slice(0, 3).join(" ")}`); }
   { const q = await phone(); await q.goto(`${BASE}/ideas`); ok(await q.evaluate(() => [...document.querySelectorAll("[data-idea] span")].every((e) => e.scrollHeight <= e.clientHeight + 1 || getComputedStyle(e).webkitLineClamp === "none")), "نص البطاقات ما ينقص");
     await q.goto(BASE); await q.getByRole("link", { name: "الخصوصية" }).click(); await q.waitForURL("**/privacy"); ok(!(await wide(q)), "صفحة الخصوصية"); await shot(q, "13-privacy"); }
   await tap(p.locator('[data-item="water-5l"]')); await p.waitForURL("**/item/water-5l"); await shot(p, "02-item");
@@ -68,6 +80,13 @@ async function library() {
   ok(await p.locator("[data-sharp]").isVisible(), "تحذير القص الحاد ظاهر في خطوة المشرط");
   await btn(p, "السابق").click(); ok(await p.getByText("2 من 6").isVisible(), "زر السابق");
   await p.reload(); ok(await p.getByText("2 من 6").isVisible(), "تحديث الصفحة يرجع لنفس الخطوة");
+
+  { const q = await phone(); await q.goto(BASE); const all = q.locator("[data-product]"); const n = await all.count();
+    ok(n === 30 && !(await wide(q)), `الرئيسية: ${n} منتج مربعات`); await q.screenshot({ path: `${OUT}/16-home-grid.png`, fullPage: true });
+    await btn(q, "قائمة", true).click(); ok((await all.count()) === n && !(await wide(q)), "عرض القائمة"); await q.screenshot({ path: `${OUT}/17-home-list.png`, fullPage: true });
+    await q.reload(); await q.locator('button[aria-pressed="true"]').filter({ hasText: "قائمة" }).waitFor(); ok(true, "طريقة العرض محفوظة");
+    await q.locator('[data-product="can-jar"]').click(); await q.getByText("أفكار إضافية").waitFor(); ok(true, "أفكار البنك داخل صفحة الغرض");
+    await q.goto(BASE); await q.locator('[data-product="جينز قديم"]').click(); await q.waitForURL("**/bank/jeans"); await q.getByRole("button", { name: /^الخطوات بالرسم/ }).first().click(); ok(await q.locator("[data-player]").isVisible(), "منتج البنك يفتح أفكاره وخطواته"); await q.context().close(); }
 
   /* كل الأفكار من أول خطوة لآخرها: 4 صفحات بالتوازي */
   await p.goto(`${BASE}/ideas`);
@@ -96,7 +115,7 @@ async function library() {
   ok(steps === 105 && !bad.length, `${steps} خطوة: رسم ونص ظاهرين بدون قص ${bad.join(" | ")}`);
 
   await p.goto(`${BASE}/idea/5l-scoop/steps#6`); await btn(p, "سويتها").click(); await p.getByText("كفو").waitFor(); await shot(p, "06-finish");
-  await btn(p, "احفظها").click(); await p.goto(`${BASE}/saved`); ok(await p.locator('[data-idea="5l-scoop"]').isVisible(), "الحفظ على الجهاز بدون Supabase");
+  await btn(p, "احفظها").click(); await p.goto(`${BASE}/saved`); await p.locator('[data-idea="5l-scoop"]').waitFor(); ok(true, "الحفظ على الجهاز بدون Supabase");
 
   const type = async (t) => { await p.goto(BASE); await p.fill("#q", t); await p.press("#q", "Enter"); };
   await type("عندي كرتون بيتزا فاضي"); await p.waitForURL("**/item/pizza-box"); ok(true, "كتابة الاسم توصل للغرض");
@@ -107,7 +126,8 @@ async function library() {
   await p.goto(`${BASE}/suggest?item=${encodeURIComponent("عبوة مبيد")}&material=plastic`); await p.waitForURL("**/disposal/chemical"); ok(true, "رابط مباشر لغرض خطر يتحول للتخلص الآمن");
   await type("علبة ماء"); await p.getByText("تقصد واحد من هذي؟").waitFor(); ok(await p.locator("[data-item]").count() >= 2, "الاسم الغامض يعرض احتمالات"); await shot(p, "09-maybe");
   await p.goto(BASE); await p.getByText("التعرف بالصور مو شغال الحين").waitFor(); ok(await btn(p, "صوّر الغرض").isDisabled(), "الذكاء الاصطناعي متعطل: زر التصوير معطّل برسالة");
-  await type("تيشيرت قديم"); await btn(p, "مادة ثانية").click(); await btn(p, "اقترح لي أفكار").click(); await p.getByText("اقتراح الأفكار الجديدة مو شغال").waitFor(); ok(await p.getByRole("link", { name: "شوف الأفكار الجاهزة" }).isVisible(), "الاقتراح متعطل: مخرج للمكتبة"); await shot(p, "10-ai-off");
+  await type("تيشيرت قديم"); await p.waitForURL("**/bank/tshirt"); ok(true, "كتابة قطعة من البنك توصل لصفحتها");
+  await type("مخدة مقطوعة"); await btn(p, "مادة ثانية").click(); await btn(p, "اقترح لي أفكار").click(); await p.getByText("اقتراح الأفكار الجديدة مو شغال").waitFor(); ok(await p.getByRole("link", { name: "شوف الأفكار الجاهزة" }).isVisible(), "الاقتراح متعطل: مخرج للمكتبة"); await shot(p, "10-ai-off");
 
   await p.goto(`${BASE}/ideas`); await btn(p, "مناسب للأطفال").click();
   const kids = await p.locator("[data-idea]").evaluateAll((e) => e.map((x) => x.dataset.idea)); ok(kids.length > 0 && !kids.some((k) => /^(bag|5l|can|jar)/.test(k) || k === "pizza-photo-frame"), `فلتر الأطفال: ${kids}`);

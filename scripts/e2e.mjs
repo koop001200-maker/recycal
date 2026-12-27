@@ -55,6 +55,8 @@ async function library() {
   ok(await p.evaluate(() => document.fonts.check('16px "Readex Pro Variable"', "ا")), "الخط العربي محمّل");
 
   const t0 = Date.now(); let taps = 0; const tap = async (l) => { taps++; await l.click(); };
+  { const q = await phone(); await q.goto(BASE); await q.getByRole("link", { name: /^بنك الأفكار/ }).click(); await q.waitForURL("**/bank");
+    const n = await q.locator("[data-bank]").count(); await q.fill("#bank-q", "مكيف"); ok(n > 25 && (await q.locator("[data-bank]").count()) === 1 && !(await wide(q)), `بنك الأفكار: ${n} قطعة والبحث يشتغل`); await shot(q, "14-bank"); }
   { const q = await phone(); await q.goto(`${BASE}/ideas`); ok(await q.evaluate(() => [...document.querySelectorAll("[data-idea] span")].every((e) => e.scrollHeight <= e.clientHeight + 1 || getComputedStyle(e).webkitLineClamp === "none")), "نص البطاقات ما ينقص");
     await q.goto(BASE); await q.getByRole("link", { name: "الخصوصية" }).click(); await q.waitForURL("**/privacy"); ok(!(await wide(q)), "صفحة الخصوصية"); await shot(q, "13-privacy"); }
   await tap(p.locator('[data-item="water-5l"]')); await p.waitForURL("**/item/water-5l"); await shot(p, "02-item");

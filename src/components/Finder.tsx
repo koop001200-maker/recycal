@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { IdentifyCandidate } from "@/app/api/identify/route";
+import { BANK_COUNT } from "@/data/bank";
 import { shrink } from "@/lib/client/store";
 import { matchItem } from "@/lib/match";
 import { MATERIALS, MATERIAL_NAME, type Item, type Material } from "@/lib/types";
@@ -100,6 +101,7 @@ export function Finder({ items, ideaCount, children }: { items: Item[]; ideaCoun
           <Link href="/ideas" className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-ink/30 p-3 text-center"><b className="text-4xl font-bold">{ideaCount}</b><span className="text-[15px] font-semibold">فكرة، شوفها كلها</span></Link>
         </div>
       </section>
+      <Link href="/bank" className="btn-line w-full">بنك الأفكار: {BANK_COUNT} فكرة</Link>
       {children}
     </main>
   );

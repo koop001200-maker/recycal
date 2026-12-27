@@ -1,5 +1,5 @@
 /* الصفحات: الشبكة أولًا ثم النسخة المحفوظة. ملفات البناء والخط: المحفوظ أولًا. لا نخزن API ولا الإدارة ولا الحساب. */
-const V = "v3", PAGES = "pages-" + V, FILES = "files-" + V;
+const V = "v4", PAGES = "pages-" + V, FILES = "files-" + V;
 const PRE = ["/", "/ideas", "/bank", "/offline"];
 const SKIP = /^\/(api|admin|auth|login|saved)(\/|$)/;
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(PAGES).then((c) => c.addAll(PRE)).then(() => self.skipWaiting())); });

@@ -56,7 +56,19 @@ async function library() {
 
   const t0 = Date.now(); let taps = 0; const tap = async (l) => { taps++; await l.click(); };
   { const q = await phone(); await q.goto(BASE); await q.getByRole("link", { name: /^بنك الأفكار/ }).click(); await q.waitForURL("**/bank");
-    const n = await q.locator("[data-bank]").count(); await q.fill("#bank-q", "مكيف"); ok(n > 25 && (await q.locator("[data-bank]").count()) === 1 && !(await wide(q)), `بنك الأفكار: ${n} قطعة والبحث يشتغل`); await shot(q, "14-bank"); }
+    const n = await q.locator("[data-bank]").count(); await q.fill("#bank-q", "مكيف"); ok(n > 25 && (await q.locator("[data-bank]").count()) === 1 && !(await wide(q)), `بنك الأفكار: ${n} قطعة والبحث يشتغل`); await shot(q, "14-bank");
+    await q.fill("#bank-q", ""); let ideas = 0, steps = 0; const bad = [];
+    for (const d of await q.locator("[data-bank]").all()) {
+      await d.locator("summary").click(); const k = await d.getByRole("button", { name: /^الخطوات بالرسم/ }).count(), name = await d.locator("summary").innerText();
+      for (let j = 0; j < k; j++) {
+        const card = q.locator("[data-bank]").filter({ hasText: name.split("\n")[0] }).first();
+        if (!(await card.evaluate((e) => e.open))) await card.locator("summary").click();
+        await card.getByRole("button", { name: /^الخطوات بالرسم/ }).nth(j).click(); ideas++;
+        for (;;) { steps++; if (!(await q.locator("[data-player] [data-art] path, [data-player] [data-art] circle, [data-player] [data-art] rect").count()) || (await wide(q))) bad.push(`${name}#${j}`); if (ideas === 1 && steps === 1) await shot(q, "15-bank-step"); const n = btn(q, "التالي"); if (!(await n.count())) break; await n.click(); }
+        await btn(q, "خلصت").click(); await q.locator("[data-bank]").first().waitFor();
+      }
+    }
+    ok(ideas === 95 && steps >= 300 && !bad.length, `البنك: ${ideas} فكرة و${steps} خطوة مرسومة ${bad.slice(0, 3).join(" ")}`); }
   { const q = await phone(); await q.goto(`${BASE}/ideas`); ok(await q.evaluate(() => [...document.querySelectorAll("[data-idea] span")].every((e) => e.scrollHeight <= e.clientHeight + 1 || getComputedStyle(e).webkitLineClamp === "none")), "نص البطاقات ما ينقص");
     await q.goto(BASE); await q.getByRole("link", { name: "الخصوصية" }).click(); await q.waitForURL("**/privacy"); ok(!(await wide(q)), "صفحة الخصوصية"); await shot(q, "13-privacy"); }
   await tap(p.locator('[data-item="water-5l"]')); await p.waitForURL("**/item/water-5l"); await shot(p, "02-item");
@@ -96,7 +108,7 @@ async function library() {
   ok(steps === 105 && !bad.length, `${steps} خطوة: رسم ونص ظاهرين بدون قص ${bad.join(" | ")}`);
 
   await p.goto(`${BASE}/idea/5l-scoop/steps#6`); await btn(p, "سويتها").click(); await p.getByText("كفو").waitFor(); await shot(p, "06-finish");
-  await btn(p, "احفظها").click(); await p.goto(`${BASE}/saved`); ok(await p.locator('[data-idea="5l-scoop"]').isVisible(), "الحفظ على الجهاز بدون Supabase");
+  await btn(p, "احفظها").click(); await p.goto(`${BASE}/saved`); await p.locator('[data-idea="5l-scoop"]').waitFor(); ok(true, "الحفظ على الجهاز بدون Supabase");
 
   const type = async (t) => { await p.goto(BASE); await p.fill("#q", t); await p.press("#q", "Enter"); };
   await type("عندي كرتون بيتزا فاضي"); await p.waitForURL("**/item/pizza-box"); ok(true, "كتابة الاسم توصل للغرض");

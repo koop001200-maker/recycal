@@ -1,4 +1,7 @@
 import { createRoot } from "react-dom/client";
+import { BankItemView } from "@/components/BankItemView";
+import { MoreFromBank } from "@/components/MoreFromBank";
+import { bankByShape } from "@/lib/products";
 import { BankView } from "@/components/BankView";
 import { Finder } from "@/components/Finder";
 import { IdeasExplorer } from "@/components/IdeasExplorer";
@@ -26,7 +29,10 @@ function App() {
     <><TopBar back="/" /><main>
       <div className="mx-4 mb-5 flex items-center gap-3 rounded-3xl p-3" style={{ background: item.tint }}><Scene scene={item.scene} title={item.name} className="h-20 w-24 shrink-0" /><div><h1 className="text-xl leading-snug font-bold">{item.name}</h1><p className="text-sm">{item.size}</p></div></div>
       <IdeasExplorer key={path} ideas={all.filter((i) => i.item === slug)} tints={tints} askOil={item.material.includes("cardboard")} />
+      <MoreFromBank key={slug} slug={item.slug} />
     </main></>);
+  const b = page === "bank" && bankByShape(slug);
+  if (b) return <><TopBar back="/" /><BankItemView key={path} b={b} /></>;
   if (page === "bank") return <><TopBar back="/" /><main><h1 className="px-4 pb-2 text-3xl font-bold">بنك الأفكار</h1><BankView /></main></>;
   if (page === "ideas") return <><TopBar back="/" /><main><h1 className="px-4 pb-4 text-3xl font-bold">كل الأفكار</h1><IdeasExplorer ideas={all} tints={tints} /></main></>;
   if (page === "saved") return <><TopBar back="/" end={<span />} /><main className="px-4 pb-10"><h1 className="mb-4 text-3xl font-bold">المحفوظة</h1><SavedView ideas={all} tints={tints} /></main></>;
@@ -38,6 +44,6 @@ function App() {
       <ol className="space-y-3">{d.steps.map((s, i) => <li key={s} className="flex gap-3 text-lg"><b className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-base text-white">{i + 1}</b><span>{s}</span></li>)}</ol>
       <Link href="/" className="btn-main w-full">جرّب غرض ثاني</Link>
     </main></>);
-  return <><TopBar /><Finder items={ITEMS} ideaCount={all.length}><p className="text-center text-sm text-soft">نسخة تجربة: المكتبة كاملة، بدون التعرف بالصور والحسابات.</p></Finder></>;
+  return <><TopBar /><Finder items={ITEMS} counts={Object.fromEntries(ITEMS.map((i) => [i.slug, all.filter((x) => x.item === i.slug).length]))}><p className="text-center text-sm text-soft">نسخة تجربة: المكتبة كاملة، بدون التعرف بالصور والحسابات.</p></Finder></>;
 }
 createRoot(document.getElementById("app")!).render(<App />);

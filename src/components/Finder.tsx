@@ -4,9 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { IdentifyCandidate } from "@/app/api/identify/route";
 import { BANK_COUNT } from "@/data/bank";
+import { bankHref, findBank } from "@/lib/products";
 import { shrink } from "@/lib/client/store";
 import { matchItem } from "@/lib/match";
 import { MATERIALS, MATERIAL_NAME, type Item, type Material } from "@/lib/types";
+import { Products } from "./Products";
 import { Scene } from "./Scene";
 import { Ico, Notice, Waiting } from "./ui";
 
@@ -24,7 +26,8 @@ const ERR: Record<string, [string, string, boolean]> = {
 };
 const UNCLEAR: View = { v: "error", title: "الصورة مو واضحة", text: "صوّر الغرض لحاله، في إضاءة زينة، ومن قريب لين يعبّي الشاشة.", retry: true };
 
-export function Finder({ items, ideaCount, children }: { items: Item[]; ideaCount: number; children?: ReactNode }) {
+export function Finder({ items, counts, children }: { items: Item[]; counts: Record<string, number>; children?: ReactNode }) {
+  const ideaCount = Object.values(counts).reduce((a, b) => a + b, 0);
   const [view, setView] = useState<View>({ v: "home" }), [q, setQ] = useState(""), [on, setOn] = useState(true), [pic, setPic] = useState<string | null>(null);
   const r = useRouter(), cam = useRef<HTMLInputElement>(null), gal = useRef<HTMLInputElement>(null);
   useEffect(() => { fetch("/api/identify").then((x) => x.json()).then((x) => setOn(x.on !== false)).catch(() => {}); }, []);
@@ -54,6 +57,8 @@ export function Finder({ items, ideaCount, children }: { items: Item[]; ideaCoun
     if (m.kind === "hazard" || condition === "hazardous") return r.push(`/disposal/${m.kind === "hazard" ? m.hazard : "chemical"}`);
     if (m.kind === "item") return r.push(`/item/${m.slug}${condition === "oily" ? "?c=oily" : ""}`);
     if (m.kind === "maybe" && material === null) return setView({ v: "maybe", q: name, slugs: m.slugs });
+    const b = findBank(name);
+    if (b) return r.push(bankHref(b));
     r.push(`/suggest?${new URLSearchParams({ item: name, ...(material ? { material } : {}), ...(size ? { size } : {}), ...(condition !== "unknown" ? { c: condition } : {}) })}`);
   }
   const inputs = (<>
@@ -96,12 +101,11 @@ export function Finder({ items, ideaCount, children }: { items: Item[]; ideaCoun
           <button aria-label="ابحث" className="absolute end-1 top-1 grid size-11 place-items-center rounded-xl"><Ico n="search" /></button>
         </form>
       </div>
-      <section><h2 className="mb-3 text-lg font-semibold">أو اختاره من هنا</h2>
-        <div className="grid grid-cols-2 gap-3">{items.map(tile)}
-          <Link href="/ideas" className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-ink/30 p-3 text-center"><b className="text-4xl font-bold">{ideaCount}</b><span className="text-[15px] font-semibold">فكرة، شوفها كلها</span></Link>
-        </div>
-      </section>
-      <Link href="/bank" className="btn-line w-full">بنك الأفكار: {BANK_COUNT} فكرة</Link>
+      <Products items={items} counts={counts} />
+      <div className="space-y-3">
+        <Link href="/ideas" className="btn-line w-full">{ideaCount} فكرة بالقياسات، شوفها كلها</Link>
+        <Link href="/bank" className="btn-line w-full">بنك الأفكار: {BANK_COUNT} فكرة</Link>
+      </div>
       {children}
     </main>
   );

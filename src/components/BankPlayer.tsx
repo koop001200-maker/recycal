@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BANK_STEPS } from "@/data/bank-steps";
 import { SHARP_STEP_WARNING, stepIsSharp } from "@/lib/safety";
 import { BankArt } from "./BankArt";
@@ -8,10 +8,13 @@ import { Ico } from "./ui";
 export function BankPlayer({ item, title, warn, material, onClose }: { item: string; title: string; warn?: string; material: "plastic" | "metal" | "other" | "cardboard"; onClose: () => void }) {
   const { shape, ideas } = BANK_STEPS[item], steps = ideas[title];
   const [n, setN] = useState(0);
-  useEffect(() => { scrollTo(0, 0); }, [n]);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.scrollTo(0, 0); }, [n]);
+  useEffect(() => { document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = ""; }; }, []);
   const space = steps[n].indexOf(" "), action = steps[n].slice(0, space), text = steps[n].slice(space + 1);
   return (
-    <div className="space-y-3 px-4 pb-6" data-player>
+    <div ref={box} role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-50 overflow-y-auto bg-page" data-player>
+    <div className="mx-auto max-w-lg space-y-3 px-4 pt-3 pb-6 font-normal text-ink">
       <div className="flex items-center gap-2">
         <button aria-label="رجوع للبنك" className="-ms-2 grid size-11 place-items-center rounded-full" onClick={onClose}><Ico n="close" /></button>
         <span className="truncate font-semibold">{title}</span>
@@ -27,6 +30,7 @@ export function BankPlayer({ item, title, warn, material, onClose }: { item: str
         <button className="btn-line w-32" disabled={n === 0} onClick={() => setN(n - 1)}><Ico n="back" />السابق</button>
         <button className="btn-main flex-1" onClick={() => (n === steps.length - 1 ? onClose() : setN(n + 1))}>{n === steps.length - 1 ? "خلصت" : "التالي"}<Ico n="next" /></button>
       </div>
+    </div>
     </div>
   );
 }

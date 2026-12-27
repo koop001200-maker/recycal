@@ -81,6 +81,13 @@ async function library() {
   await btn(p, "السابق").click(); ok(await p.getByText("2 من 6").isVisible(), "زر السابق");
   await p.reload(); ok(await p.getByText("2 من 6").isVisible(), "تحديث الصفحة يرجع لنفس الخطوة");
 
+  { const q = await phone(); await q.goto(BASE); const all = q.locator("[data-product]"); const n = await all.count();
+    ok(n === 30 && !(await wide(q)), `الرئيسية: ${n} منتج مربعات`); await q.screenshot({ path: `${OUT}/16-home-grid.png`, fullPage: true });
+    await btn(q, "قائمة", true).click(); ok((await all.count()) === n && !(await wide(q)), "عرض القائمة"); await q.screenshot({ path: `${OUT}/17-home-list.png`, fullPage: true });
+    await q.reload(); await q.locator('button[aria-pressed="true"]').filter({ hasText: "قائمة" }).waitFor(); ok(true, "طريقة العرض محفوظة");
+    await q.locator('[data-product="can-jar"]').click(); await q.getByText("أفكار إضافية").waitFor(); ok(true, "أفكار البنك داخل صفحة الغرض");
+    await q.goto(BASE); await q.locator('[data-product="جينز قديم"]').click(); await q.waitForURL("**/bank/jeans"); await q.getByRole("button", { name: /^الخطوات بالرسم/ }).first().click(); ok(await q.locator("[data-player]").isVisible(), "منتج البنك يفتح أفكاره وخطواته"); await q.context().close(); }
+
   /* كل الأفكار من أول خطوة لآخرها: 4 صفحات بالتوازي */
   await p.goto(`${BASE}/ideas`);
   const slugs = await p.locator("[data-idea]").evaluateAll((e) => e.map((x) => x.dataset.idea)); ok(slugs.length === 20, `${slugs.length} فكرة`);
@@ -119,7 +126,8 @@ async function library() {
   await p.goto(`${BASE}/suggest?item=${encodeURIComponent("عبوة مبيد")}&material=plastic`); await p.waitForURL("**/disposal/chemical"); ok(true, "رابط مباشر لغرض خطر يتحول للتخلص الآمن");
   await type("علبة ماء"); await p.getByText("تقصد واحد من هذي؟").waitFor(); ok(await p.locator("[data-item]").count() >= 2, "الاسم الغامض يعرض احتمالات"); await shot(p, "09-maybe");
   await p.goto(BASE); await p.getByText("التعرف بالصور مو شغال الحين").waitFor(); ok(await btn(p, "صوّر الغرض").isDisabled(), "الذكاء الاصطناعي متعطل: زر التصوير معطّل برسالة");
-  await type("تيشيرت قديم"); await btn(p, "مادة ثانية").click(); await btn(p, "اقترح لي أفكار").click(); await p.getByText("اقتراح الأفكار الجديدة مو شغال").waitFor(); ok(await p.getByRole("link", { name: "شوف الأفكار الجاهزة" }).isVisible(), "الاقتراح متعطل: مخرج للمكتبة"); await shot(p, "10-ai-off");
+  await type("تيشيرت قديم"); await p.waitForURL("**/bank/tshirt"); ok(true, "كتابة قطعة من البنك توصل لصفحتها");
+  await type("مخدة مقطوعة"); await btn(p, "مادة ثانية").click(); await btn(p, "اقترح لي أفكار").click(); await p.getByText("اقتراح الأفكار الجديدة مو شغال").waitFor(); ok(await p.getByRole("link", { name: "شوف الأفكار الجاهزة" }).isVisible(), "الاقتراح متعطل: مخرج للمكتبة"); await shot(p, "10-ai-off");
 
   await p.goto(`${BASE}/ideas`); await btn(p, "مناسب للأطفال").click();
   const kids = await p.locator("[data-idea]").evaluateAll((e) => e.map((x) => x.dataset.idea)); ok(kids.length > 0 && !kids.some((k) => /^(bag|5l|can|jar)/.test(k) || k === "pizza-photo-frame"), `فلتر الأطفال: ${kids}`);

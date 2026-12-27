@@ -53,6 +53,8 @@ npm run preview:build
 
 ### النشر
 
+**رابط سريع من GitHub (المكتبة وبنك الأفكار فقط، بدون خادم):** من Settings ← Pages اختر Source = GitHub Actions، وبعدها كل تحديث للفرع الرئيسي ينشر على `https://<اسم-المستخدم>.github.io/recycal/`.
+
 أسهل طريق Vercel: استورد المستودع من [vercel.com/new](https://vercel.com/new) واضغط Deploy. ما يحتاج أي متغير عشان تشتغل المكتبة، وتضيف متغيرات Supabase وAnthropic بعدين من إعدادات المشروع ثم تعيد النشر. الاستضافة تنشر الفرع الرئيسي، فلازم الشغل يكون مدموج فيه.
 
 بعد النشر حط رابط الموقع في Supabase: Authentication ← URL Configuration ← Site URL.

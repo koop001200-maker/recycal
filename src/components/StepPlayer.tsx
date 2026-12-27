@@ -28,7 +28,7 @@ export function StepPlayer({ i, tint, base }: { i: Idea; tint: string; base: str
     get(); document.addEventListener("visibilitychange", get);
     return () => { off = true; lock?.release(); document.removeEventListener("visibilitychange", get); };
   }, []);
-  const go = (k: number) => { setN(k); history.replaceState(history.state, "", `#${k + 1}`); scrollTo(0, 0); requestAnimationFrame(() => top.current?.focus({ preventScroll: true })); };
+  const go = (k: number) => { setN(k); try { history.replaceState(history.state, "", `#${k + 1}`); } catch { /* إطار مقيّد: نكمل بدون حفظ رقم الخطوة في الرابط */ } scrollTo(0, 0); requestAnimationFrame(() => top.current?.focus({ preventScroll: true })); };
   const done = n >= total, s = i.steps[Math.min(n, total - 1)];
 
   return (
